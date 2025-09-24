@@ -1,9 +1,14 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-// Export the middleware function directly
-export default clerkMiddleware;
+// Export the middleware function with configuration for public routes
+export default clerkMiddleware((auth, req) => {
+  // Protect all routes by default
+  if (!req.nextUrl.pathname.startsWith('/login') && !req.nextUrl.pathname.startsWith('/register')) {
+    auth().protect();
+  }
+});
 
-// Optional: Add configuration if needed
+// Configuration for the middleware matcher
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
