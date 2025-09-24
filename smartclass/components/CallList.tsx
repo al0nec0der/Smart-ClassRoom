@@ -11,7 +11,12 @@ import MeetingCard from "./MeetingCard";
 // Define CallList component with a prop 'type' that determines the type of calls to display
 const CallList = ({ type }: { type: 'ended' | 'upcoming' | 'recordings' }) => {
     const router = useRouter(); // Initialize router for navigation
-    const { endedCalls, upcomingCalls, callRecordings, isLoading } = useGetCalls() // Destructure values from custom hook
+    
+    // Fetch appropriate calls based on type
+    const { calls: endedCalls, isLoading: endedLoading } = useGetCalls('ended');
+    const { calls: upcomingCalls, isLoading: upcomingLoading } = useGetCalls('upcoming');
+    const { calls: callRecordings, isLoading: recordingsLoading } = useGetCalls('all');
+    
     const [recordings, setRecordings] = useState<CallRecording[]>([]); // State to store recordings
 
     // Function to determine which calls to return based on 'type' prop
@@ -50,7 +55,10 @@ const CallList = ({ type }: { type: 'ended' | 'upcoming' | 'recordings' }) => {
       
     },[type, callRecordings])  // Re-run effect when type or callRecordings changes
 
-    if (isLoading) return <Loading />; // Show loading component if data is still loading
+    // Show loading component if any of the data is still loading
+    if (type === 'ended' && endedLoading) return <Loading />;
+    if (type === 'upcoming' && upcomingLoading) return <Loading />;
+    if (type === 'recordings' && recordingsLoading) return <Loading />;
 
     const calls = getCalls(); // Get relevant calls based on type
 

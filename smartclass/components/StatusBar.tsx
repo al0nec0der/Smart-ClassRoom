@@ -11,9 +11,19 @@ import DateAndTime from "@/components/DateAndTime";
 import { useGetCalls } from "@/hooks/useGetCalls";
 
 const StatusBar = () => {
-  // Destructure the upcomingCalls property from the useGetCalls hook
-  // If the hook returns null/undefined, provide a default empty array
-  const { upcomingCalls } = useGetCalls() || { upcomingCalls: [] };
+  // Fetch upcoming calls specifically
+  const { calls: upcomingCalls, isLoading } = useGetCalls('upcoming');
+  
+  // If still loading, we can return a simple placeholder or just continue
+  if (isLoading) {
+    return (
+      <section className="flex flex-col gap-5 text-black items-center md:items-start">
+        <h2 className="bg-blue-100 max-w-[273px] rounded-2xl p-4 text-center text-base font-light">
+          Loading meetings...
+        </h2>
+      </section>
+    );
+  }
 
   // Find the nearest upcoming call by:
   // 1. Filtering calls that have a valid start time
